@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sentinel One — Curso Visual (IA Cripto + Alertas)</title>
+  <meta name="description" content="Curso visual e copiável para criar uma IA que monitora cripto e envia alertas no WhatsApp." />
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg2:#0f1733;
+      --card:rgba(255,255,255,.06);
+      --card2:rgba(255,255,255,.08);
+      --text:#e9ecff;
+      --muted:rgba(233,236,255,.72);
+      --line:rgba(233,236,255,.14);
+      --brand:#7c5cff;
+      --brand2:#39d0ff;
+      --ok:#39ff88;
+      --warn:#ffd84d;
+      --bad:#ff4d6d;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --r:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial;
+    }
+
+    [data-theme="light"]{
+      --bg:#f7f8ff;
+      --bg2:#eef1ff;
+      --card:rgba(10,18,50,.06);
+      --card2:rgba(10,18,50,.08);
+      --text:#0a1232;
+      --muted:rgba(10,18,50,.72);
+      --line:rgba(10,18,50,.14);
+      --shadow: 0 20px 60px rgba(10,18,50,.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(1200px 900px at 20% 10%, rgba(124,92,255,.35), transparent 55%),
+                  radial-gradient(1200px 900px at 80% 30%, rgba(57,208,255,.22), transparent 55%),
+                  linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* Top progress bar */
+    .progress{
+      position:fixed;left:0;top:0;height:4px;width:100%;
+      background:transparent;z-index:9999;
+    }
+    .progress > i{
+      display:block;height:100%;width:0%;
+      background:linear-gradient(90deg,var(--brand),var(--brand2));
+      box-shadow:0 0 22px rgba(124,92,255,.7);
+      border-radius:0 999px 999px 0;
+    }
+
+    /* Layout */
+    .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 80px}
+    header{
+      position:sticky;top:6px;z-index:1000;
+      backdrop-filter: blur(12px);
+      background:linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,0));
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:10px 12px;
+      display:flex;align-items:center;justify-content:space-between;
+      box-shadow: var(--shadow);
+    }
+    [data-theme="light"] header{background:linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.35))}
+    .brand{display:flex;gap:10px;align-items:center;padding-left:6px}
+    .logo{
+      width:34px;height:34px;border-radius:12px;
+      background:linear-gradient(135deg,var(--brand),var(--brand2));
+      position:relative;box-shadow:0 12px 30px rgba(124,92,255,.35);
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";position:absolute;inset:-30%;
+      background:conic-gradient(from 180deg, rgba(255,255,255,.0), rgba(255,255,255,.35), rgba(255,255,255,0));
+      animation:spin 3.5s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .brand b{letter-spacing:.3px}
+    nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .chip{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:13px;
+      transition:.2s transform,.2s background,.2s color;
+      user-select:none;
+    }
+    .chip:hover{transform:translateY(-1px);background:rgba(255,255,255,.07);color:var(--text)}
+    .chip.primary{
+      border:0;
+      background:linear-gradient(90deg,var(--brand),var(--brand2));
+      color:white;
+      box-shadow:0 12px 30px rgba(57,208,255,.18);
+    }
+
+    /* Hero */
+    .hero{padding:36px 6px 14px;display:grid;gap:18px;grid-template-columns: 1.2fr .8fr;align-items:center}
+    @media (max-width: 920px){.hero{grid-template-columns:1fr;}}
+    .h1{
+      font-size:44px;line-height:1.05;margin:0;
+      letter-spacing:-.8px;
+    }
+    .sub{margin:10px 0 0;color:var(--muted);font-size:16px;max-width:58ch}
+    .heroCard{
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius:var(--r);
+      padding:16px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .heroCard:before{
+      content:"";position:absolute;inset:-2px;
+      background:radial-gradient(600px 200px at 30% 10%, rgba(124,92,255,.25), transparent 60%),
+                 radial-gradient(600px 200px at 80% 30%, rgba(57,208,255,.18), transparent 60%);
+      pointer-events:none;
+    }
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;position:relative}
+    .kpi{
+      border:1px solid var(--line);background:rgba(255,255,255,.04);
+      border-radius:14px;padding:10px;min-height:70px;
+    }
+    .kpi b{display:block;font-size:18px}
+    .kpi small{color:var(--muted)}
+    .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 14px;border-radius:14px;
+      font-weight:600;
+      display:inline-flex;align-items:center;gap:10px;
+      transition:.2s transform,.2s background;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.07)}
+    .btn.primary{border:0;background:linear-gradient(90deg,var(--brand),var(--brand2));color:white}
+    .btn .dot{width:9px;height:9px;border-radius:99px;background:var(--ok);box-shadow:0 0 18px rgba(57,255,136,.35)}
+
+    /* Sections */
+    section{margin-top:22px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .card{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      border-radius:var(--r);
+      padding:16px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .card h2,.card h3{margin:0 0 10px}
+    .muted{color:var(--muted)}
+    .tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);
+      border:1px dashed var(--line);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.03)
+    }
+    .tag i{width:8px;height:8px;border-radius:99px;background:var(--warn);display:inline-block}
+    .span-7{grid-column:span 7}
+    .span-5{grid-column:span 5}
+    .span-6{grid-column:span 6}
+    .span-12{grid-column:span 12}
+    @media (max-width: 920px){
+      .span-7,.span-5,.span-6{grid-column:span 12}
+    }
+
+    /* Tabs */
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tab{
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      padding:8px 12px;border-radius:999px;font-size:13px;
+      transition:.2s;
+      user-select:none;
+    }
+    .tab.active{color:var(--text);background:rgba(255,255,255,.07);transform:translateY(-1px)}
+    .panel{display:none}
+    .panel.active{display:block}
+
+    /* Accordion */
+    details{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      border-radius:16px;
+      padding:10px 12px;
+      margin:10px 0;
+    }
+    summary{
+      cursor:pointer;
+      list-style:none;
+      font-weight:700;
+    }
+    summary::-webkit-details-marker{display:none}
+    details p{color:var(--muted);margin:10px 0 0}
+
+    /* Code blocks with copy */
+    pre{
+      margin:12px 0 0;
+      background:rgba(0,0,0,.25);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px 12px 10px;
+      overflow:auto;
+      position:relative;
+    }
+    [data-theme="light"] pre{background:rgba(10,18,50,.08)}
+    code{font-family:var(--mono);font-size:12px;line-height:1.45;color:rgba(233,236,255,.92)}
+    [data-theme="light"] code{color:rgba(10,18,50,.92)}
+    .copy{
+      position:absolute;right:10px;top:10px;
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:6px 10px;border-radius:12px;
+      font-size:12px;font-weight:700;
+      user-select:none;
+    }
+    .copy:active{transform:scale(.98)}
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:rgba(0,0,0,.55);
+      border:1px solid var(--line);
+      color:var(--text);
+      padding:10px 12px;border-radius:999px;
+      box-shadow:var(--shadow);
+      opacity:0;pointer-events:none;
+      transition:.25s;
+      backdrop-filter: blur(10px);
+      z-index:9999;
+      font-weight:700;
+    }
+    [data-theme="light"] .toast{background:rgba(255,255,255,.7)}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+    /* Diagram */
+    .diagram{
+      width:100%;border:1px solid var(--line);border-radius:16px;
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      padding:12px;overflow:hidden;
+    }
+    .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);
+      background:rgba(255,255,255,.03);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+    .pill b{color:var(--text)}
+    .dot2{width:10px;height:10px;border-radius:99px;background:var(--brand);display:inline-block}
+    .dot3{width:10px;height:10px;border-radius:99px;background:var(--brand2);display:inline-block}
+    .dot4{width:10px;height:10px;border-radius:99px;background:var(--ok);display:inline-block}
+    .dot5{width:10px;height:10px;border-radius:99px;background:var(--warn);display:inline-block}
+
+    /* Checklist */
+    .checklist{display:grid;gap:10px;margin-top:10px}
+    .item{
+      display:flex;gap:10px;align-items:flex-start;
+      border:1px solid var(--line);background:rgba(255,255,255,.03);
+      border-radius:16px;padding:10px 12px;
+    }
+    .box{
+      width:18px;height:18px;border-radius:6px;border:1px solid var(--line);
+      background:rgba(255,255,255,.03);margin-top:2px;
+      flex:0 0 auto;
+      display:grid;place-items:center;
+      transition:.2s;
+    }
+    .item.done .box{background:rgba(57,255,136,.18);border-color:rgba(57,255,136,.5)}
+    .tick{width:10px;height:10px;border-radius:3px;background:var(--ok);opacity:0;transform:scale(.6);transition:.2s}
+    .item.done .tick{opacity:1;transform:scale(1)}
+    .item p{margin:0;color:var(--muted)}
+    .item b{display:block;margin-bottom:4px;color:var(--text)}
+    .score{
+      display:flex;justify-content:space-between;align-items:center;
+      border-top:1px dashed var(--line);padding-top:10px;margin-top:12px;color:var(--muted)
+    }
+
+    /* Scroll reveal */
+    .reveal{opacity:0;transform:translateY(10px);transition:.6s ease}
+    .reveal.show{opacity:1;transform:translateY(0)}
+
+    footer{margin-top:22px;color:var(--muted);text-align:center;font-size:13px}
+
+    /* confetti (simple) */
+    .confetti{
+      position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden;display:none;
+    }
+    .confetti.show{display:block}
+    .confetti i{
+      position:absolute;top:-10px;width:10px;height:16px;border-radius:3px;
+      animation:fall 1.8s linear forwards;
+      opacity:.9;
+    }
+    @keyframes fall{
+      to{transform:translateY(calc(100vh + 20px)) rotate(540deg);opacity:0.95}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <div class="toast" id="toast">Copiado ✅</div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <b>Sentinel One</b><br/>
+          <small class="muted">Curso Visual — IA Cripto + Alertas</small>
+        </div>
+      </div>
+
+      <nav>
+        <div class="chip" data-jump="#inicio">Início</div>
+        <div class="chip" data-jump="#arquitetura">Arquitetura</div>
+        <div class="chip" data-jump="#modulos">Módulos</div>
+        <div class="chip" data-jump="#copiar-colar">Copiar & Colar</div>
+        <div class="chip" data-jump="#monetizacao">Monetização</div>
+        <div class="chip primary" id="themeBtn">🌙 / ☀️</div>
+      </nav>
+    </header>
+
+    <div class="hero" id="inicio">
+      <div class="reveal">
+        <h1 class="h1">Crie sua IA que monitora cripto<br/>e envia alertas no WhatsApp.</h1>
+        <p class="sub">
+          Um curso direto ao ponto, <b>bem ilustrativo</b> e com botão de <b>copiar e colar</b>.
+          Você monta a base do sistema, entende a arquitetura, define regras e aprende a levar isso pro mundo (com segurança).
+        </p>
+        <div class="actions">
+          <div class="btn primary" data-jump="#modulos"><span class="dot"></span>Começar agora</div>
+          <div class="btn" data-jump="#copiar-colar">📋 Ver códigos</div>
+          <div class="btn" data-jump="#checklist">✅ Checklist</div>
+        </div>
+      </div>
+
+      <div class="heroCard reveal">
+        <div class="tag"><i></i> Curso prático: do zero ao alerta</div>
+        <div class="kpis">
+          <div class="kpi">
+            <b>6</b>
+            <small>Módulos curtos</small>
+          </div>
+          <div class="kpi">
+            <b>1</b>
+            <small>Arquivo (HTML)</small>
+          </div>
+          <div class="kpi">
+            <b>0</b>
+            <small>Complicação</small>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="muted">
+          <b style="color:var(--text)">Objetivo:</b> você entender a lógica e ter a base pronta para adaptar.
+          <br/><br/>
+          <span class="tag"><i style="background:var(--ok)"></i>Recomendação</span>
+          <span class="muted">Use integrações oficiais de WhatsApp (API Business/Cloud) para evitar bloqueios.</span>
+        </div>
+
+        <div style="margin-top:12px">
+          <svg class="diagram" viewBox="0 0 680 230" role="img" aria-label="Ilustração da arquitetura">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0" stop-color="var(--brand)" stop-opacity=".9"/>
+                <stop offset="1" stop-color="var(--brand2)" stop-opacity=".9"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Nodes -->
+            <rect x="20" y="60" rx="14" ry="14" width="180" height="110" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.16)"/>
+            <text x="40" y="98" fill="var(--text)" font-size="15" font-weight="700">Coletor</text>
+            <text x="40" y="122" fill="var(--muted)" font-size="12">API (preço/volume)</text>
+            <text x="40" y="145" fill="var(--muted)" font-size="12">normalização</text>
+
+            <rect x="250" y="30" rx="14" ry="14" width="190" height="170" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.16)"/>
+            <text x="270" y="72" fill="var(--text)" font-size="15" font-weight="700">Motor IA</text>
+            <text x="270" y="96" fill="var(--muted)" font-size="12">indicadores + regras</text>
+            <text x="270" y="119" fill="var(--muted)" font-size="12">sinais / alertas</text>
+            <rect x="270" y="135" rx="10" ry="10" width="150" height="44" fill="url(#g1)" opacity=".9"/>
+            <text x="285" y="162" fill="white" font-size="12" font-weight="800">TRIGGER</text>
+            <text x="345" y="162" fill="white" font-size="12">▲/▼</text>
+
+            <rect x="480" y="60" rx="14" ry="14" width="180" height="110" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.16)"/>
+            <text x="500" y="98" fill="var(--text)" font-size="15" font-weight="700">Notificador</text>
+            <text x="500" y="122" fill="var(--muted)" font-size="12">WhatsApp API</text>
+            <text x="500" y="145" fill="var(--muted)" font-size="12">logs / histórico</text>
+
+            <!-- Arrows -->
+            <path d="M200 115 C220 115, 230 115, 250 115" stroke="rgba(233,236,255,.35)" stroke-width="3" fill="none"/>
+            <path d="M440 115 C460 115, 470 115, 480 115" stroke="rgba(233,236,255,.35)" stroke-width="3" fill="none"/>
+
+            <circle cx="225" cy="115" r="4" fill="var(--brand2)"/>
+            <circle cx="465" cy="115" r="4" fill="var(--brand2)"/>
+
+            <!-- Decorative glow -->
+            <circle cx="345" cy="115" r="90" fill="rgba(124,92,255,.12)"/>
+          </svg>
+
+          <div class="legend">
+            <span class="pill"><span class="dot2"></span><b>Dados</b> (API)</span>
+            <span class="pill"><span class="dot3"></span><b>Regras</b> (gatilhos)</span>
+            <span class="pill"><span class="dot4"></span><b>Alerta</b> (WhatsApp)</span>
+            <span class="pill"><span class="dot5"></span><b>Boas práticas</b> (segurança)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="arquitetura" class="grid">
+      <div class="card span-7 reveal">
+        <h2>Arquitetura (visão simples)</h2>
+        <p class="muted">
+          Você vai sempre pensar em 4 blocos:
+          <b style="color:var(--text)">captar dados</b> → <b style="color:var(--text)">analisar</b> →
+          <b style="color:var(--text)">decidir</b> → <b style="color:var(--text)">avisar</b>.
+          <br/><br/>
+          O segredo é: <b style="color:var(--text)">regras claras</b> + <b style="color:var(--text)">mensagens curtas</b> + <b style="color:var(--text)">registro (log)</b>.
+        </p>
+
+        <details>
+          <summary>⚠️ Importante: WhatsApp do jeito certo</summary>
+          <p>
+            Para reduzir risco de bloqueio, priorize integração oficial:
+            <b style="color:var(--text)">WhatsApp Business Platform (Cloud API)</b>.
+            Evite automações “por fora” quando for algo comercial.
+          </p>
+        </details>
+
+        <details>
+          <summary>✅ Checklist rápido do sistema</summary>
+          <p>
+            1) API de preços/volume • 2) indicadores (ex.: variação % / médias) • 3) gatilhos • 4) envio • 5) log • 6) limites (rate limit).
+          </p>
+        </details>
+      </div>
+
+      <div class="card span-5 reveal">
+        <h2>Mapa do curso</h2>
+        <p class="muted">Clique e navegue pelos módulos:</p>
+        <div class="tabs" id="tabsMapa">
+          <div class="tab active" data-tab="t1">M1</div>
+          <div class="tab" data-tab="t2">M2</div>
+          <div class="tab" data-tab="t3">M3</div>
+          <div class="tab" data-tab="t4">M4</div>
+          <div class="tab" data-tab="t5">M5</div>
+          <div class="tab" data-tab="t6">M6</div>
+        </div>
+
+        <div class="panel active" id="t1">
+          <h3>✅ Módulo 1 — O que é a Sentinel One</h3>
+          <p class="muted">Você entende o objetivo e como a IA “pensa” com regras.</p>
+          <div class="btn" data-jump="#m1">Ir para M1 →</div>
+        </div>
+        <div class="panel" id="t2">
+          <h3>⚙️ Módulo 2 — Coleta de dados</h3>
+          <p class="muted">Como buscar preço/volume e normalizar.</p>
+          <div class="btn" data-jump="#m2">Ir para M2 →</div>
+        </div>
+        <div class="panel" id="t3">
+          <h3>📈 Módulo 3 — Indicadores simples</h3>
+          <p class="muted">Variação % / média móvel / volatilidade.</p>
+          <div class="btn" data-jump="#m3">Ir para M3 →</div>
+        </div>
+        <div class="panel" id="t4">
+          <h3>🚨 Módulo 4 — Regras (gatilhos)</h3>
+          <p class="muted">Se X acontecer → alertar com mensagem curta.</p>
+          <div class="btn" data-jump="#m4">Ir para M4 →</div>
+        </div>
+        <div class="panel" id="t5">
+          <h3>💬 Módulo 5 — WhatsApp (envio)</h3>
+          <p class="muted">Integração recomendada e formato do alerta.</p>
+          <div class="btn" data-jump="#m5">Ir para M5 →</div>
+        </div>
+        <div class="panel" id="t6">
+          <h3>💰 Módulo 6 — Monetização</h3>
+          <p class="muted">Como transformar em produto/serviço.</p>
+          <div class="btn" data-jump="#m6">Ir para M6 →</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modulos" class="grid">
+      <div class="card span-12 reveal">
+        <h2>Módulos (estilo aula — simples e visual)</h2>
+        <p class="muted">Cada módulo tem: conceito → exemplo → copiar/colar.</p>
+      </div>
+
+      <div class="card span-6 reveal" id="m1">
+        <h3>Módulo 1 — A ideia (em 60 segundos)</h3>
+        <p class="muted">
+          A “IA” aqui pode começar com regras simples:
+          “se subiu X% em Y minutos” ou “se rompeu um valor”.
+          Depois você evolui.
+        </p>
+        <details>
+          <summary>🎯 Saída do M1</summary>
+          <p>Você consegue explicar o sistema em 1 frase: “monitorar → detectar → alertar”.</p>
+        </details>
+      </div>
+
+      <div class="card span-6 reveal" id="m2">
+        <h3>Módulo 2 — Coleta de dados (API)</h3>
+        <p class="muted">
+          Você precisa de um lugar confiável pra puxar dados (preço, volume).
+          O coletor normaliza e entrega para o motor.
+        </p>
+        <details>
+          <summary>⚙️ Boas práticas</summary>
+          <p>Use cache simples e limite de chamadas para evitar bloqueios (rate limit).</p>
+        </details>
+      </div>
+
+      <div class="card span-6 reveal" id="m3">
+        <h3>Módulo 3 — Indicadores (sem complicar)</h3>
+        <p class="muted">
+          Comece com indicadores fáceis:
+          variação %, média móvel, candle forte, volume fora do normal.
+        </p>
+        <details>
+          <summary>📌 Regra simples que funciona</summary>
+          <p>Se variação de 15 minutos > 1.2% e volume subir junto → alerta.</p>
+        </details>
+      </div>
+
+      <div class="card span-6 reveal" id="m4">
+        <h3>Módulo 4 — Gatilhos (alertas)</h3>
+        <p class="muted">
+          Um gatilho é só um “if”:
+          <b style="color:var(--text)">se condição → enviar mensagem</b>.
+          O diferencial está na clareza do texto.
+        </p>
+        <details>
+          <summary>🧠 Modelo de mensagem boa</summary>
+          <p><b style="color:var(--text)">[ALERTA]</b> BTC ▲ +1.4% (15m) • preço: 70.120 • motivo: rompimento + volume.</p>
+        </details>
+      </div>
+
+      <div class="card span-6 reveal" id="m5">
+        <h3>Módulo 5 — WhatsApp (envio)</h3>
+        <p class="muted">
+          Caminho recomendado: <b style="color:var(--text)">WhatsApp Business Platform (Cloud API)</b>.
+          Você envia mensagens com template quando necessário.
+        </p>
+        <details>
+          <summary>⚠️ Evite dor de cabeça</summary>
+          <p>Automação por WhatsApp Web pode ser instável/bloquear. Para uso comercial e escala: API oficial.</p>
+        </details>
+      </div>
+
+      <div class="card span-6 reveal" id="m6">
+        <h3>Módulo 6 — Monetização (sem promessas milagrosas)</h3>
+        <p class="muted">
+          Você vende <b style="color:var(--text)">acesso ao monitor</b>, <b style="color:var(--text)">alertas</b> e
+          <b style="color:var(--text)">painel/relatórios</b>. O valor é: economia de tempo e rapidez.
+        </p>
+        <details>
+          <summary>💡 Ideias práticas</summary>
+          <p>Plano básico (1 ativo) • Pro (10 ativos) • VIP (alertas + relatórios semanais) • White-label (licença).</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="copiar-colar" class="grid">
+      <div class="card span-12 reveal">
+        <h2>Copiar & Colar (blocos prontos)</h2>
+        <p class="muted">
+          Esses trechos são “base didática”. Para rodar de verdade você vai colocar isso num back-end (Python/Node),
+          mas aqui você já entende a lógica e tem o esqueleto.
+        </p>
+      </div>
+
+      <div class="card span-6 reveal">
+        <h3>1) Coletor (exemplo em Python)</h3>
+        <p class="muted">Puxa o preço do BTC/USDT e retorna número:</p>
+        <pre><button class="copy" data-copy="#c1">Copiar</button><code id="c1">import requests
+
+def preco(symbol="BTCUSDT"):
+    url = f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}"
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()
+    data = r.json()
+    return float(data["price"])
+
+print("BTC:", preco())</code></pre>
+      </div>
+
+      <div class="card span-6 reveal">
+        <h3>2) Variação % (15 minutos — lógica)</h3>
+        <p class="muted">Estrutura de cálculo (didático):</p>
+        <pre><button class="copy" data-copy="#c2">Copiar</button><code id="c2">def variacao_percentual(preco_atual, preco_passado):
+    return ((preco_atual - preco_passado) / preco_passado) * 100
+
+# Exemplo:
+p_agora = 70120
+p_15m  = 69160
+print("Variação 15m:", round(variacao_percentual(p_agora, p_15m), 2), "%")</code></pre>
+      </div>
+
+      <div class="card span-6 reveal">
+        <h3>3) Gatilho (if → alerta)</h3>
+        <p class="muted">Regra simples e eficiente:</p>
+        <pre><button class="copy" data-copy="#c3">Copiar</button><code id="c3">def checar_alerta(variacao_15m, limite=1.2):
+    return variacao_15m >= limite
+
+v15 = 1.35
+if checar_alerta(v15):
+    print("[ALERTA] BTC subindo forte:", v15, "% (15m)")</code></pre>
+      </div>
+
+      <div class="card span-6 reveal">
+        <h3>4) Formato de mensagem (curta e clara)</h3>
+        <p class="muted">Modelo pronto:</p>
+        <pre><button class="copy" data-copy="#c4">Copiar</button><code id="c4">def formatar_alerta(ativo, preco, variacao, janela="15m", motivo="rompimento + volume"):
+    seta = "▲" if variacao >= 0 else "▼"
+    return f"[ALERTA] {ativo} {seta} {variacao:.2f}% ({janela}) • preço: {preco:.2f} • motivo: {motivo}"
+
+print(formatar_alerta("BTC", 70120.0, 1.35))</code></pre>
+      </div>
+
+      <div class="card span-12 reveal">
+        <h3>5) Envio no WhatsApp (recomendação segura)</h3>
+        <p class="muted">
+          Para uso profissional/comercial, prefira a <b style="color:var(--text)">WhatsApp Cloud API</b>.
+          Aqui vai um “esqueleto” de como você pensaria: <b>função enviar()</b> recebe mensagem e chama o provedor.
+          (A implementação exata depende do provedor e das credenciais.)
+        </p>
+        <pre><button class="copy" data-copy="#c5">Copiar</button><code id="c5">def enviar_whatsapp(mensagem):
+    # Recomendado: WhatsApp Business Platform (Cloud API)
+    # Aqui você integraria via requests / SDK do provedor.
+    # Exemplo didático:
+    print("ENVIANDO WHATSAPP:", mensagem)
+
+enviar_whatsapp("[ALERTA] BTC ▲ 1.35% (15m) • preço: 70120 • motivo: rompimento + volume")</code></pre>
+
+        <details>
+          <summary>✅ Dica de ouro (para não virar spam)</summary>
+          <p>
+            Tenha <b style="color:var(--text)">limite de alertas</b> (ex.: no máximo 1 por ativo a cada 10 min) e
+            guarde histórico para não repetir.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section id="checklist" class="grid">
+      <div class="card span-7 reveal">
+        <h2>Checklist de conclusão (gamificado)</h2>
+        <p class="muted">Marque as etapas. Quando completar tudo, rola um efeito visual 😄</p>
+
+        <div class="checklist" id="checks">
+          <div class="item" data-key="k1">
+            <div class="box" aria-hidden="true"><div class="tick"></div></div>
+            <div>
+              <b>Entendi a arquitetura (dados → IA → gatilhos → WhatsApp)</b>
+              <p>Você consegue explicar em 1 frase.</p>
+            </div>
+          </div>
+
+          <div class="item" data-key="k2">
+            <div class="box" aria-hidden="true"><div class="tick"></div></div>
+            <div>
+              <b>Tenho um coletor de dados definido</b>
+              <p>Uma fonte para preço/volume e limites de chamadas.</p>
+            </div>
+          </div>
+
+          <div class="item" data-key="k3">
+            <div class="box" aria-hidden="true"><div class="tick"></div></div>
+            <div>
+              <b>Criei pelo menos 1 regra de gatilho (if)</b>
+              <p>Ex.: variação 15m acima do limite.</p>
+            </div>
+          </div>
+
+          <div class="item" data-key="k4">
+            <div class="box" aria-hidden="true"><div class="tick"></div></div>
+            <div>
+              <b>Padronizei o texto do alerta</b>
+              <p>Curto, claro, com motivo e número.</p>
+            </div>
+          </div>
+
+          <div class="item" data-key="k5">
+            <div class="box" aria-hidden="true"><div class="tick"></div></div>
+            <div>
+              <b>Decidi o caminho do WhatsApp (preferência: API oficial)</b>
+              <p>Para não depender de gambiarra.</p>
+            </div>
+          </div>
+
+          <div class="item" data-key="k6">
+            <div class="box" aria-hidden="true"><div class="tick"></div></div>
+            <div>
+              <b>Defini um modelo de monetização (básico/pro/vip)</b>
+              <p>Sem promessa milagrosa — valor é tempo e rapidez.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="score">
+          <span id="scoreTxt">0/6 concluído</span>
+          <div class="btn primary" id="resetBtn">Resetar</div>
+        </div>
+      </div>
+
+      <div class="card span-5 reveal" id="monetizacao">
+        <h2>Monetização (modelo pronto)</h2>
+        <p class="muted">
+          Aqui vai um formato de oferta bem “vendível”:
+        </p>
+
+        <details open>
+          <summary>📦 Plano Básico</summary>
+          <p>1–2 ativos • alertas limitados • suporte básico.</p>
+        </details>
+        <details>
+          <summary>🚀 Plano Pro</summary>
+          <p>até 10 ativos • alertas inteligentes • histórico e relatórios.</p>
+        </details>
+        <details>
+          <summary>👑 Plano VIP</summary>
+          <p>Pro + consultoria • ajustes de regras • acompanhamento semanal.</p>
+        </details>
+        <details>
+          <summary>🏷️ White-label</summary>
+          <p>Você licencia a solução com a marca do cliente.</p>
+        </details>
+
+        <div class="btn" data-jump="#inicio">⬆️ Voltar pro topo</div>
+      </div>
+    </section>
+
+    <footer class="reveal">
+      <p>
+        Feito para ser simples e copiável. Se quiser, eu também consigo:
+        <b style="color:var(--text)">criar a versão “landing page”</b>, com formulário de lead e botão pro WhatsApp.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Smooth jump
+    document.querySelectorAll("[data-jump]").forEach(el=>{
+      el.addEventListener("click", ()=>{
+        const sel = el.getAttribute("data-jump");
+        const target = document.querySelector(sel);
+        if(target) target.scrollIntoView({behavior:"smooth", block:"start"});
+      });
+    });
+
+    // Theme toggle (persist)
+    const themeBtn = document.getElementById("themeBtn");
+    const storedTheme = localStorage.getItem("theme") || "dark";
+    document.documentElement.setAttribute("data-theme", storedTheme === "light" ? "light" : "dark");
+
+    themeBtn.addEventListener("click", ()=>{
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      toast(next === "light" ? "Modo claro ☀️" : "Modo escuro 🌙");
+    });
+
+    // Top scroll progress
+    const bar = document.getElementById("bar");
+    window.addEventListener("scroll", ()=>{
+      const h = document.documentElement;
+      const sc = (h.scrollTop) / (h.scrollHeight - h.clientHeight);
+      bar.style.width = Math.round(sc * 100) + "%";
+    });
+
+    // Tabs
+    const tabs = document.querySelectorAll("#tabsMapa .tab");
+    tabs.forEach(t=>{
+      t.addEventListener("click", ()=>{
+        tabs.forEach(x=>x.classList.remove("active"));
+        t.classList.add("active");
+        const id = t.getAttribute("data-tab");
+        document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      });
+    });
+
+    // Copy buttons
+    const toastEl = document.getElementById("toast");
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(()=>toastEl.classList.remove("show"), 1200);
+    }
+
+    async function copyText(txt){
+      try{
+        await navigator.clipboard.writeText(txt);
+        toast("Copiado ✅");
+      }catch(e){
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast("Copiado ✅");
+      }
+    }
+
+    document.querySelectorAll(".copy").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const sel = btn.getAttribute("data-copy");
+        const node = document.querySelector(sel);
+        if(!node) return;
+        copyText(node.innerText);
+      });
+    });
+
+    // Scroll reveal
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting) e.target.classList.add("show");
+      });
+    }, {threshold: .12});
+
+    document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+    // Checklist (persist)
+    const checks = document.getElementById("checks");
+    const scoreTxt = document.getElementById("scoreTxt");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function loadState(){
+      const state = JSON.parse(localStorage.getItem("sentinel_course_checks") || "{}");
+      document.querySelectorAll(".item[data-key]").forEach(item=>{
+        const k = item.getAttribute("data-key");
+        if(state[k]) item.classList.add("done");
+      });
+      updateScore();
+    }
+
+    function updateScore(){
+      const done = document.querySelectorAll(".item.done").length;
+      const total = document.querySelectorAll(".item[data-key]").length;
+      scoreTxt.textContent = `${done}/${total} concluído`;
+      if(done === total) celebrate();
+    }
+
+    function saveState(){
+      const state = {};
+      document.querySelectorAll(".item[data-key]").forEach(item=>{
+        const k = item.getAttribute("data-key");
+        state[k] = item.classList.contains("done");
+      });
+      localStorage.setItem("sentinel_course_checks", JSON.stringify(state));
+    }
+
+    checks.addEventListener("click", (e)=>{
+      const item = e.target.closest(".item");
+      if(!item) return;
+      item.classList.toggle("done");
+      saveState();
+      updateScore();
+    });
+
+    resetBtn.addEventListener("click", ()=>{
+      localStorage.removeItem("sentinel_course_checks");
+      document.querySelectorAll(".item.done").forEach(x=>x.classList.remove("done"));
+      updateScore();
+      toast("Resetado 🔄");
+    });
+
+    // Confetti
+    const confetti = document.getElementById("confetti");
+    function celebrate(){
+      confetti.innerHTML = "";
+      confetti.classList.add("show");
+      const n = 80;
+      for(let i=0;i<n;i++){
+        const p = document.createElement("i");
+        p.style.left = Math.random()*100 + "vw";
+        p.style.animationDelay = (Math.random()*0.35) + "s";
+        p.style.transform = `translateY(0) rotate(${Math.random()*180}deg)`;
+        // random color via gradient-ish palette using CSS variables
+        const r = Math.random();
+        p.style.background = r < .33 ? "var(--brand)" : (r < .66 ? "var(--brand2)" : "var(--ok)");
+        p.style.opacity = (0.75 + Math.random()*0.25).toFixed(2);
+        p.style.width = (8 + Math.random()*8) + "px";
+        p.style.height = (10 + Math.random()*14) + "px";
+        confetti.appendChild(p);
+      }
+      toast("Curso concluído! 🎉");
+      setTimeout(()=>confetti.classList.remove("show"), 1600);
+    }
+
+    loadState();
+  </script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-br" data-theme="dark">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sentinel One — Curso Premium</title>
+  <meta name="description"
+    content="Curso premium visual e copiável para criar uma IA cripto e enviar alertas no WhatsApp." />
+  <style>
+    :root {
+      --bg: #070a14;
+      --bg2: #0a1024;
+      --panel: rgba(255, 255, 255, .06);
+      --stroke: rgba(255, 255, 255, .14);
+      --text: #eef1ff;
+      --muted: rgba(238, 241, 255, .72);
+      --brand: #7c5cff;
+      --brand2: #39d0ff;
+      --ok: #39ff88;
+      --r: 22px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .38);
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f7f8ff;
+      --bg2: #eef1ff;
+      --panel: rgba(10, 18, 50, .06);
+      --stroke: rgba(10, 18, 50, .14);
+      --text: #0a1232;
+      --muted: rgba(10, 18, 50, .72);
+      --shadow: 0 24px 80px rgba(10, 18, 50, .14);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: radial-gradient(1200px 900px at 18% 6%, rgba(124, 92, 255, .38), transparent 58%),
+        radial-gradient(1200px 900px at 88% 22%, rgba(57, 208, 255, .22), transparent 56%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 14px 80px
+    }
+
+    .top {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      border: 1px solid var(--stroke);
+      background: rgba(0, 0, 0, .18);
+      backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow)
+    }
+
+    html[data-theme="light"] .top {
+      background: rgba(255, 255, 255, .75)
+    }
+
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: 0 18px 48px rgba(124, 92, 255, .28)
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, .05);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .btn.primary {
+      border: 0;
+      background: linear-gradient(90deg, var(--brand), var(--brand2));
+      color: white
+    }
+
+    .hero {
+      margin-top: 18px;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, .05);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow: hidden
+    }
+
+    h1 {
+      margin: 6px 0 0;
+      font-size: 46px;
+      line-height: 1.02;
+      letter-spacing: -1px
+    }
+
+    @media(max-width:520px) {
+      h1 {
+        font-size: 38px
+      }
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 10px 0 0
+    }
+
+    .grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px
+    }
+
+    .card {
+      grid-column: span 6;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, .04);
+      border-radius: 22px;
+      padding: 16px
+    }
+
+    .card.full {
+      grid-column: span 12
+    }
+
+    @media(max-width:900px) {
+      .card {
+        grid-column: span 12
+      }
+    }
+
+    .tag {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px dashed var(--stroke);
+      border-radius: 999px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, .03);
+      color: var(--muted);
+      font-weight: 900;
+      font-size: 12px
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 18px rgba(57, 255, 136, .22)
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--stroke);
+      background: rgba(255, 255, 255, .04);
+      color: var(--text);
+      outline: none;
+      padding: 12px 12px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-family: var(--sans)
+    }
+
+    textarea {
+      resize: vertical
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    @media(max-width:520px) {
+      .row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .fine {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <b>Sentinel One — Premium</b><br />
+          <small style="color:var(--muted)">Landing + Curso (Netlify)</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <div class="btn" id="themeBtn">🌙 / ☀️</div>
+        <a class="btn primary" href="/curso">▶ Entrar no curso</a>
+      </div>
+    </div>
+
+    <section class="hero">
+      <span class="tag"><span class="dot"></span> Curso visual + copiável + “cara de produto”</span>
+      <h1>IA Cripto que monitora sinais<br />e avisa no WhatsApp.</h1>
+      <p>
+        Você aprende arquitetura, regras, gatilhos e um esqueleto copiável.
+        Ideal pra criar seu sistema e depois evoluir pra produção com integrações oficiais.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h3 style="margin:0 0 8px">O que você recebe</h3>
+          <p>• Curso premium (interface, player, trilha, progresso)<br />
+            • Códigos copiar/colar<br />
+            • Bônus: FAQ, oferta, lead</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px">Pra quem é</h3>
+          <p>• Quem quer rapidez e clareza<br />
+            • Quem quer um “produto” pronto pra vender<br />
+            • Quem quer hospedar fácil no Netlify</p>
+        </div>
+
+        <div class="card full">
+          <h3 style="margin:0 0 8px">Entrar em contato (Lead) — salva no Netlify Forms</h3>
+
+          <!-- NETLIFY FORMS: só subir e funciona -->
+          <form id="leadForm" onsubmit="enviarLead(event)">
+            <div class="row">
+              <input id="nome" name="nome" placeholder="Seu nome" required />
+              <input id="whatsapp" name="whatsapp" placeholder="Seu WhatsApp (DDD+Número)" required />
+            </div>
+            <div class="row" style="margin-top:10px">
+              <input id="ativo" name="ativo" placeholder="Ativo principal (ex.: BTC, ETH)" />
+              <input id="plano" name="plano" placeholder="Plano (Starter/Pro/VIP)" />
+            </div>
+
+            <textarea id="mensagem" name="mensagem" rows="3" style="margin-top:10px"
+              placeholder="O que você quer monitorar? (opcional)"></textarea>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+              <button class="btn primary" type="submit" id="btnEnviar">✅ Enviar</button>
+              <span id="statusMsg" style="font-size:13px; font-weight:bold;"></span>
+            </div>
+
+            <div class="fine">
+              *Envia alerta direto para o Telegram (via Cloudflare Pages Functions).
+            </div>
+          </form>
+
+          <script>
+            async function enviarLead(e) {
+              e.preventDefault();
+              const btn = document.getElementById('btnEnviar');
+              const status = document.getElementById('statusMsg');
+              const form = document.getElementById('leadForm');
+
+              btn.disabled = true;
+              btn.innerText = "Enviando...";
+              status.innerText = "";
+              status.style.color = "var(--text)";
+
+              const formData = new FormData(form);
+
+              try {
+                const req = await fetch('/api/lead', {
+                  method: 'POST',
+                  body: formData
+                });
+                const res = await req.json();
+
+                if (res.sucesso) {
+                  status.innerText = "Recebido com sucesso!";
+                  status.style.color = "var(--ok)";
+                  form.reset();
+                  setTimeout(() => {
+                    status.innerText = "";
+                    btn.innerText = "✅ Enviar";
+                    btn.disabled = false;
+                  }, 3000);
+                } else {
+                  throw new Error(res.erro || "Erro desconhecido");
+                }
+              } catch (err) {
+                console.error(err);
+                status.innerText = "Erro ao enviar. Tente novamente.";
+                status.style.color = "#ff4444";
+                btn.innerText = "❌ Erro";
+                setTimeout(() => {
+                  btn.innerText = "✅ Enviar";
+                  btn.disabled = false;
+                }, 3000);
+              }
+            }
+          </script>
+        </div>
+      </div>
+    </section>
+
+    <p class="fine" style="text-align:center;margin-top:14px">
+      Dica: depois de subir, você pode colocar domínio próprio e SSL automático no Netlify.
+    </p>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    const key = "sentinel_landing_theme";
+    const stored = localStorage.getItem(key) || "dark";
+    document.documentElement.setAttribute("data-theme", stored);
+
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(key, next);
+    });
+  </script>
+</body>
+
+</html>
